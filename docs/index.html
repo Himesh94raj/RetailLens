@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetailLens | E-commerce Analytics</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/sql-wasm.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="shell"><a href="./" class="brand"><span>RL</span> RetailLens</a><span class="mode">Sample dataset</span></div></header>
+<main class="shell">
+<section class="hero">
+<p class="eyebrow">E-COMMERCE ANALYTICS</p>
+<h1>Explore your store data.</h1>
+<p>Ask a sample question to see the SQL, chart and results behind the answer.</p>
+</section>
+<section class="panel" aria-labelledby="query-title">
+<h2 id="query-title">Run an analysis</h2>
+<form id="query-form">
+<label for="question">Sample question</label>
+<div class="controls"><select id="question" required disabled></select><button id="run" disabled>Run analysis</button></div>
+</form>
+<p id="status" role="status">Loading the sample database…</p>
+</section>
+<section class="panel" id="results" hidden aria-labelledby="results-title">
+<div class="heading"><h2 id="results-title">Results</h2><button id="csv" class="secondary" type="button">Download CSV</button></div>
+<div id="chart" aria-hidden="true"></div>
+<div class="table-wrap"><table aria-label="Query results"></table></div>
+<details><summary>View SQL</summary><pre><code id="sql"></code></pre></details>
+</section>
+</main>
+<footer class="shell">Synthetic retail data · January–June 2026</footer>
+</body>
+</html>
