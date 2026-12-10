@@ -34,3 +34,9 @@ details{margin-top:18px}
 summary{cursor:pointer;font-weight:650}
 pre{overflow:auto;background:#edf4ef;padding:13px;border-radius:8px}
 footer{padding:8px 0 26px}
+input{font:inherit;flex:1 1 240px;min-width:0;padding:10px 12px;border:1px solid #a8bdb2;border-radius:8px;background:white;color:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid #17634a;outline-offset:2px}
+.examples{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.examples label{margin:0}
+.examples select{flex:0 1 auto;max-width:100%;font-size:.88rem}
+form + #status{min-height:1.4em}

@@ -6,21 +6,27 @@
 <title>RetailLens | E-commerce Analytics</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/sql-wasm.js"></script>
+<script defer src="query.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
-<header><div class="shell"><a href="./" class="brand"><span>RL</span> RetailLens</a><span class="mode">Sample dataset</span></div></header>
+<header><div class="shell"><a href="./" class="brand"><span>RL</span> RetailLens</a><span class="mode">Demo store</span></div></header>
 <main class="shell">
 <section class="hero">
-<p class="eyebrow">E-COMMERCE ANALYTICS</p>
-<h1>Explore your store data.</h1>
-<p>Ask a sample question to see the SQL, chart and results behind the answer.</p>
+<h1>Store analytics</h1>
+<p>Explore sales, orders, customers, and payments from January to June 2026.</p>
 </section>
 <section class="panel" aria-labelledby="query-title">
-<h2 id="query-title">Run an analysis</h2>
+<h2 id="query-title">Ask a question</h2>
 <form id="query-form">
-<label for="question">Sample question</label>
-<div class="controls"><select id="question" required disabled></select><button id="run" disabled>Run analysis</button></div>
+<label for="question">Question about the store</label>
+<div class="controls"><input id="question" placeholder="e.g. What was the revenue in March?" maxlength="500" required disabled><button id="run" disabled>Run analysis</button></div>
+<div class="examples"><label for="example">Examples</label><select id="example" disabled><option value="">Choose a question</option></select></div>
+<details>
+<summary>More question options</summary>
+<p>For questions outside the built-in queries, load a local language model. This requires a WebGPU browser and a one-time download of model files.</p>
+<button type="button" class="secondary" id="model" disabled>Load browser model</button>
+</details>
 </form>
 <p id="status" role="status">Loading the sample database…</p>
 </section>

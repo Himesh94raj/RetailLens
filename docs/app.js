@@ -5,7 +5,10 @@ const status = document.querySelector("#status");
 const results = document.querySelector("#results");
 const chart = document.querySelector("#chart");
 const number = new Intl.NumberFormat("en-IN");
-let database, questions, current;
+const exampleSelect = document.querySelector("#example");
+const runButton = document.querySelector("#run");
+const modelButton = document.querySelector("#model");
+let database, questions, current, engine;
 
 async function getFile(path, format) {
   const response = await fetch(path);
@@ -50,24 +53,86 @@ function renderChart(values) {
   }
 }
 
-function run() {
+async function modelQuery(question) {
+  const schema = database.exec("SELECT sql FROM sqlite_master WHERE type = 'table'")[0]
+    .values.flat().join("\n");
+  const response = await engine.chat.completions.create({
+    messages: [
+      {role:"system", content:`Write one SQLite SELECT or WITH query for the supplied store question. Return only SQL, or UNSUPPORTED if the schema cannot answer. Amounts are in INR. Only completed orders count as revenue. Payments exist only for completed orders. The sample data covers January to June 2026. Schema:\n${schema}`},
+      {role:"user", content:question}
+    ],
+    temperature:0,
+    max_tokens:350,
+  });
+  const raw = response.choices[0]?.message.content?.trim() ?? "";
+  const match = raw.match(/^```(?:sql)?\s*([\s\S]*?)\s*```$/i);
+  const sql = (match?.[1] ?? raw).replace(/;\s*$/, "");
+  if (!/^(SELECT|WITH)\b/i.test(sql)) throw new Error("The browser model could not answer this question with the available store data.");
+  return sql;
+}
+
+async function run() {
+  runButton.disabled = true;
+  exampleSelect.disabled = true;
+  results.hidden = true;
+  status.textContent = "Running analysis…";
   try {
-    const {sql} = questions[Number(selector.value)];
-    current = database.exec(sql)[0];
+    const question = selector.value.trim();
+    if (!question) throw new Error("Enter a question about the store.");
+    let sql = builtInQuery(question, questions);
+    if (!sql && !engine) throw new Error("Try a question about sales, orders, customers, or payments, or load the browser model for custom queries.");
+    if (!sql) sql = await modelQuery(question);
+    const query = database.prepare(`SELECT * FROM (\n${sql}\n) LIMIT 251`);
+    try {
+      const columns = query.getColumnNames();
+      const values = [];
+      while (query.step() && values.length < 251) values.push(query.get());
+      current = {columns, values:values.slice(0,250)};
+      status.textContent = values.length > 250 ? "Showing the first 250 rows." : `${values.length} rows returned.`;
+    } finally {
+      query.free();
+    }
     renderTable(current.columns, current.values);
     renderChart(current.values);
     document.querySelector("#sql").textContent = sql;
-    status.textContent = `${current.values.length} rows returned.`;
     results.hidden = false;
   } catch (error) {
-    results.hidden = true;
     status.textContent = error.message;
+  } finally {
+    runButton.disabled = false;
+    exampleSelect.disabled = false;
   }
 }
 
 form.addEventListener("submit", event => {
   event.preventDefault();
   run();
+});
+
+exampleSelect.addEventListener("change", () => {
+  if (exampleSelect.value !== "") selector.value = questions[Number(exampleSelect.value)].question;
+});
+
+modelButton.addEventListener("click", async () => {
+  if (!navigator.gpu) {
+    status.textContent = "WebGPU is unavailable in this browser. Built-in questions still work.";
+    return;
+  }
+  modelButton.disabled = true;
+  status.textContent = "Loading the browser model…";
+  try {
+    const {CreateMLCEngine} = await import("https://esm.run/@mlc-ai/web-llm@0.2.80");
+    engine = await CreateMLCEngine("Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC", {
+      initProgressCallback: update => {
+        status.textContent = `Loading the browser model… ${Math.round(update.progress * 100)}%`;
+      },
+    });
+    modelButton.textContent = "Browser model loaded";
+    status.textContent = "Browser model ready. Enter a question about the store.";
+  } catch {
+    modelButton.disabled = false;
+    status.textContent = "The browser model could not load. Try a WebGPU browser with a supported GPU.";
+  }
 });
 
 document.querySelector("#csv").addEventListener("click", () => {
@@ -92,8 +157,10 @@ async function start() {
     ]);
     database = new SQL.Database(new Uint8Array(bytes));
     questions = examples;
-    questions.forEach(({question}, index) => selector.add(new Option(question, index)));
-    selector.disabled = document.querySelector("#run").disabled = false;
+    database.run("PRAGMA query_only=ON");
+    questions.forEach(({question}, index) => exampleSelect.add(new Option(question, index)));
+    selector.disabled = runButton.disabled = exampleSelect.disabled = modelButton.disabled = false;
+    selector.value = questions[0].question;
     run();
   } catch (error) {
     status.textContent = "The sample database could not load. Check your connection and serve the site over HTTP.";
