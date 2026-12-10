@@ -4,6 +4,14 @@ RetailLens is a small analytics app for an online store. Ask a question in plain
 
 [Open the live demo](https://himesh94raj.github.io/RetailLens/)
 
+## Shop desk
+
+[Open the shop dashboard](https://himesh94raj.github.io/RetailLens/shop.html) in English or Hindi. The sample shop includes sales, stock, customer balances, closing figures, and supplier quotes.
+
+Download a template for each sheet you want to replace, keep the column names, and import your Excel or CSV file. Each import replaces that section for the current tab. Dates use YYYY-MM-DD. Set each product’s reorder level to your desired stock quantity.
+
+The dashboard calculates reorder quantities, collections due, expiry alerts, and differences between recorded and received payments. Download reorder and collection lists as Excel files. Review reminder text before sharing it with a customer. Refreshing the page clears imported data.
+
 ## Try a question
 
 - What was the revenue in March?
