@@ -121,17 +121,25 @@ modelButton.addEventListener("click", async () => {
   modelButton.disabled = true;
   status.textContent = "Loading the browser model…";
   try {
-    const {CreateMLCEngine} = await import("https://esm.run/@mlc-ai/web-llm@0.2.80");
-    engine = await CreateMLCEngine("Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC", {
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) {
+      status.textContent = "No WebGPU adapter was found. Built-in questions still work.";
+      modelButton.disabled = false;
+      return;
+    }
+    const precision = adapter.features.has("shader-f16") ? "q4f16" : "q4f32";
+    const {CreateMLCEngine} = await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.80/lib/index.js");
+    engine = await CreateMLCEngine(`Qwen2.5-Coder-1.5B-Instruct-${precision}_1-MLC`, {
       initProgressCallback: update => {
         status.textContent = `Loading the browser model… ${Math.round(update.progress * 100)}%`;
       },
     });
     modelButton.textContent = "Browser model loaded";
     status.textContent = "Browser model ready. Enter a question about the store.";
-  } catch {
+  } catch (error) {
+    console.warn("Browser model initialization failed:", error);
     modelButton.disabled = false;
-    status.textContent = "The browser model could not load. Try a WebGPU browser with a supported GPU.";
+    status.textContent = "The browser model could not load. Check your browser’s GPU support and network connection.";
   }
 });
 
