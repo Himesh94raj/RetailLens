@@ -4,7 +4,7 @@ const today=new Date();
 const day=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toLocaleDateString("sv-SE")};
 const tables=[
  ["Sales","बिक्री",["date","product","quantity","cost","price"],[[day(-1),"Rice",12,50,65],[day(-2),"Tea",4,90,110]]],
- ["Stock","स्टॉक",["product","stock","reorder_level","expiry"],[["Rice",6,20,""],["Tea",18,10,day(5)]]],
+ ["Stock","स्टॉक",["product","stock","reorder_level","expiry","unit_cost"],[["Rice",6,20,"",50],["Tea",18,10,day(5),90]]],
  ["Udhaar","उधार",["customer","balance","due_date"],[["Demo customer",450,day(-2)]]],
  ["Closing","दिन का हिसाब",["date","cash_sales","cash_received","upi_sales","upi_received"],[[day(0),1000,950,500,500]]],
  ["Suppliers","सप्लायर",["supplier","product","price","delivery_days","minimum_units"],[["Supplier A","Rice",50,2,10],["Supplier B","Rice",48,5,25]]]
@@ -57,12 +57,16 @@ function render(){
  list(tr("Reorder to target","स्टॉक की कमी"),reorder.map(r=>r.join(" · ")));
  const order=node("button",tr("Download reorder list","ऑर्डर सूची डाउनलोड"),out);order.onclick=()=>download("Reorder",[["product","units_to_order"],...reorder]);
  list(tr("Collections due","बकाया वसूली"),dues.map(r=>r[0]+" · ₹"+r[1]+" · "+r[2]));
+ if(dues.length){
+ const details=node("details","",out);node("summary",tr("Review payment reminders","भुगतान संदेश देखें"),details);
+ dues.forEach(([name,balance,date])=>node("p",hi()?`नमस्ते ${name}, आपके खाते में ₹${balance} बकाया है। भुगतान की तारीख ${date} थी। कृपया अपनी सुविधा से भुगतान की जानकारी दें। धन्यवाद।`:`Hello ${name}, your outstanding balance is ₹${balance}, due on ${date}. Please let us know when you can make the payment. Thank you.`,details));
+ }
  const collect=node("button",tr("Download collection list","वसूली सूची डाउनलोड"),out);collect.onclick=()=>download("Collections",[tables[2][2],...dues]);
  list(tr("Expired or expiring within 14 days","समाप्त या 14 दिन के अंदर एक्सपायरी"),data[1].filter(r=>r[1]>0&&r[3]&&r[3]<=day(14)).map(r=>r[0]+" · "+r[3]));
  list(tr("Closing differences (received minus sales)","दिन का अंतर (प्राप्त राशि घटा बिक्री)"),data[3].filter(r=>r[2]!==r[1]||r[4]!==r[3]).map(r=>r[0]+" · Cash ₹"+(r[2]-r[1])+" · UPI ₹"+(r[4]-r[3])));
  list(tr("Supplier quotes","सप्लायर के भाव"),[...data[4]].sort((a,b)=>String(a[1]).localeCompare(String(b[1]))||a[2]-b[2]).map(r=>r[1]+" · "+r[0]+" · ₹"+r[2]+" · "+r[3]+tr(" days · minimum "," दिन · न्यूनतम ")+r[4]));
  const sum=(fn)=>data[0].reduce((s,r)=>s+fn(r),0);
  node("h3",tr("Sales summary","बिक्री का सारांश"),out);
- node("p",tr("Sales","बिक्री")+" ₹"+sum(r=>r[2]*r[4])+" · "+tr("Gross profit","सकल लाभ")+" ₹"+sum(r=>r[2]*(r[4]-r[3]))+" · "+tr("Outstanding","बकाया")+" ₹"+data[2].reduce((s,r)=>s+r[1],0),out);
+ node("p",tr("Sales","बिक्री")+" ₹"+sum(r=>r[2]*r[4])+" · "+tr("Gross profit","सकल लाभ")+" ₹"+sum(r=>r[2]*(r[4]-r[3]))+" · "+tr("Stock value at cost","स्टॉक का लागत मूल्य")+" ₹"+data[1].reduce((s,r)=>s+r[1]*r[4],0)+" · "+tr("Outstanding","बकाया")+" ₹"+data[2].reduce((s,r)=>s+r[1],0),out);
 }
 el("lang").onchange=render;render();
