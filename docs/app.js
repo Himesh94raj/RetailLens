@@ -88,7 +88,7 @@ async function run() {
       const values = [];
       while (query.step() && values.length < 251) values.push(query.get());
       current = {columns, values:values.slice(0,250)};
-      status.textContent = values.length > 250 ? "Showing the first 250 rows." : `${values.length} rows returned.`;
+      status.textContent = values.length > 250 ? "Showing the first 250 rows." : `${values.length} ${values.length === 1 ? "row" : "rows"} returned.`;
     } finally {
       query.free();
     }
