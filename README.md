@@ -1,39 +1,60 @@
 # RetailLens
 
-RetailLens is an e-commerce text-to-SQL project for Himesh94raj. It analyzes a synthetic store with 80 customers and 240 orders across six related SQLite tables. Completed orders count toward revenue, which is reported in INR.
+RetailLens is a small analytics app for an online store. Ask a question in plain English and see the SQLite query, its results, and a chart when the result can be plotted. You can download any result as CSV.
 
-| Mode | Features |
-| --- | --- |
-| GitHub Pages demo | Choose from six sample questions. SQLite runs in the browser via sql.js. View the SQL, chart and result table, or export CSV. |
-| Local Streamlit app | Run the same examples and enable LangChain with Ollama to generate SQLite from custom questions. |
+[Open the live demo](https://himesh94raj.github.io/RetailLens/)
 
-## Run locally
+## Try a question
 
-Use Python 3.11 or later. Open a terminal in this folder.
+- What was the revenue in March?
+- Show the top 3 products by revenue in May.
+- How many cancelled orders were placed in February?
+- Show revenue by city.
+- What was the average order value in June?
 
-```sh
+Common store questions run immediately. For other questions, open **More question options** and choose **Load browser model**. This needs a WebGPU-capable browser and downloads model files on first use. Requests to the model and SQL execution happen on your device. The database can only answer questions covered by the sample data, and you can review the generated SQL under each result.
+
+## Run the Python app
+
+With Python 3.11 or later, clone the repo and create a virtual environment:
+
+```bash
+git clone https://github.com/Himesh94raj/RetailLens.git
+cd RetailLens
 python -m venv .venv
 ```
 
-Activate with `.venv\Scripts\activate` on Windows Command Prompt or `source .venv/bin/activate` on macOS and Linux.
+Activate with `.venv\Scripts\activate` in Windows Command Prompt or `source .venv/bin/activate` on macOS and Linux. Then run:
 
-```sh
+```bash
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-To ask custom questions, install [Ollama](https://ollama.com/download), start it and run `ollama pull deepseek-r1:8b`. Choose **Local Ollama** in the app sidebar. You can also select a different installed model by entering its tag. Try asking “Which city generated the most revenue in March 2026?”
+The sample questions work immediately. To ask custom questions, install and start [Ollama](https://ollama.com/download), run `ollama pull deepseek-r1:8b`, and select **Local Ollama** in the Streamlit sidebar. You can enter the tag of another installed Ollama model there.
 
-The local query runner uses a read-only connection, an SQLite authorizer, a three-second execution deadline and a 250-row display limit. Generated SQL can contain analytical errors. Review it alongside the results.
+## Dataset
 
-## Publish the demo
+The synthetic dataset has 80 customers and 240 orders from January through June 2026. All amounts are in INR. Only completed orders count toward revenue.
 
-Upload the project to a public GitHub repository named `RetailLens`. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, then select **main** and **/docs**. GitHub Pages hosts the sample-question demo. Ollama and Streamlit run locally.
+| Table | Contains |
+| --- | --- |
+| `customers` | Customer names and cities |
+| `categories` | Product categories |
+| `products` | Product names, categories, and list prices |
+| `orders` | Customers, order dates, and order statuses |
+| `order_items` | Product quantities and prices at the time of purchase |
+| `payments` | Payment method and amount for completed orders |
 
-To preview the Pages version before publishing, run `python -m http.server 8000 --directory docs` and open `http://localhost:8000`. The demo loads sql.js from jsDelivr.
+Run `python seed.py` to regenerate the sample database.
 
-## Dataset and reference
+## Project layout
 
-`python seed.py` rebuilds the included sample database. The six tables are customers, categories, products, orders, order_items and payments.
+| Path | Purpose |
+| --- | --- |
+| `docs/` | GitHub Pages interface, browser query handling, and SQLite dataset |
+| `app.py` | Streamlit interface |
+| `analyst.py` | Schema lookup, Ollama integration, and read-only SQLite queries |
+| `seed.py` | Reproducible demo data |
 
-Inspired by Yasmeen Mulla's [AI Data Analyst](https://github.com/yasmeenmulla270/AI_Data_Analyst). RetailLens uses its own implementation and synthetic dataset.
+To preview the GitHub Pages interface locally, run `python -m http.server 8000 --directory docs` and open `http://localhost:8000`.
